@@ -26,10 +26,17 @@ type Storage struct {
 	CONCURRENCY int
 }
 
+type Job struct {
+	MAX_FRESH     int64
+	MAX_RETRY     int64
+	MAX_ABANDONED int64
+}
+
 type Config struct {
 	App      *App
 	Database *Database
 	Storage  *Storage
+	Job      *Job
 }
 
 var configInstance *Config
@@ -54,6 +61,11 @@ func init() {
 			USE_PATH:    true,
 			BUFFER_SIZE: getEnvAsInt64("STORAGE_BUFFER_SIZE", 8*1024*1024, true),
 			CONCURRENCY: 1,
+		},
+		Job: &Job{
+			MAX_FRESH:     getEnvAsInt64("JOB_MAX_FRESH", 10, true),
+			MAX_RETRY:     getEnvAsInt64("JOB_MAX_RETRY", 5, true),
+			MAX_ABANDONED: getEnvAsInt64("JOB_MAX_ABANDONED", 3, true),
 		},
 	}
 }
