@@ -1,15 +1,32 @@
 package config
 
 import (
-	"log"
 	"os"
 
 	"github.com/joho/godotenv"
 )
 
+type App struct {
+	PORT string
+}
+
+type Database struct {
+	URL string
+}
+
+type Storage struct {
+	ENDPOINT   string
+	REGION     string
+	BUCKET     string
+	ACCESS_KEY string
+	SECRET_KEY string
+	USE_PATH   bool
+}
+
 type Config struct {
-	PORT         string
-	DATABASE_URL string
+	App      *App
+	Database *Database
+	Storage  *Storage
 }
 
 var configInstance *Config
@@ -18,18 +35,32 @@ func init() {
 	godotenv.Load()
 
 	configInstance = &Config{
-		PORT:         getEnv("PORT", true, "8080"),
-		DATABASE_URL: getEnv("DATABASE_URL", true, ""),
+		App: &App{
+			PORT: getEnv("PORT", "8080"),
+		},
+		Database: &Database{
+
+			URL: getEnv("DATABASE_URL", ""),
+		},
+		Storage: &Storage{
+			ENDPOINT:   getEnv("STORAGE_ENDPOINT", ""),
+			REGION:     getEnv("STORAGE_REGION", ""),
+			BUCKET:     getEnv("STORAGE_BUCKET", ""),
+			ACCESS_KEY: getEnv("STORAGE_ACCESS_KEY", ""),
+			SECRET_KEY: getEnv("STORAGE_SECRET_KEY", ""),
+			USE_PATH:   true,
+		},
 	}
 }
 
-func getEnv(key string, required bool, fallback string) string {
+func getEnv(key string, fallback string) string {
 	value := os.Getenv(key)
 
 	if value == "" {
-		if required {
-			log.Panicf("required environment variable not set: %s", key)
+		if fallback == "" {
+			panic(key + " is not set")
 		}
+
 		return fallback
 	}
 

@@ -12,7 +12,7 @@ import (
 func ConnectDB() (DBTX, error) {
 	cnf := config.Load()
 
-	connectionString := cnf.DATABASE_URL
+	connectionString := cnf.Database.URL
 
 	if connectionString == "" {
 		return nil, fmt.Errorf("DATABASE_URL is not Set")
