@@ -5,6 +5,7 @@ go 1.27.5
 require (
 	github.com/aws/aws-sdk-go-v2 v1.51.4
 	github.com/aws/aws-sdk-go-v2/config v1.34.5
+	github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager v0.6.12
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.5
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/joho/godotenv v1.5.1

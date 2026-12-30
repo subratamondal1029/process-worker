@@ -5,15 +5,18 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsConfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/subratamondal1029/process-worker/internal/config"
 )
 
-type S3Client struct {
-	Client *s3.Client
+type Client struct {
+	s3       *s3.Client
+	transfer *transfermanager.Client
+	bucket   string
 }
 
-func NewS3Client(ctx context.Context) (*S3Client, error) {
+func NewClient(ctx context.Context) (*Client, error) {
 	conf := config.Load()
 
 	cfg, err := awsConfig.LoadDefaultConfig(
@@ -29,7 +32,15 @@ func NewS3Client(ctx context.Context) (*S3Client, error) {
 		o.UsePathStyle = conf.Storage.USE_PATH
 	})
 
-	return &S3Client{
-		Client: client,
+	tm := transfermanager.New(client, func(o *transfermanager.Options) {
+		o.PartSizeBytes = conf.Storage.BUFFER_SIZE
+		o.Concurrency = conf.Storage.CONCURRENCY
+		o.GetObjectBufferSize = conf.Storage.BUFFER_SIZE
+	})
+
+	return &Client{
+		s3:       client,
+		transfer: tm,
+		bucket:   conf.Storage.BUCKET,
 	}, nil
 }
