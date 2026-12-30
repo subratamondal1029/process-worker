@@ -44,7 +44,7 @@ func init() {
 		},
 		Storage: &Storage{
 			ENDPOINT:   getEnv("STORAGE_ENDPOINT", ""),
-			REGION:     getEnv("STORAGE_REGION", ""),
+			REGION:     getEnv("STORAGE_REGION", "auto"),
 			BUCKET:     getEnv("STORAGE_BUCKET", ""),
 			ACCESS_KEY: getEnv("STORAGE_ACCESS_KEY", ""),
 			SECRET_KEY: getEnv("STORAGE_SECRET_KEY", ""),
