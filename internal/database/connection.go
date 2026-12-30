@@ -8,8 +8,13 @@ import (
 	"github.com/subratamondal1029/process-worker/internal/config"
 )
 
+type DB struct {
+	conn    *pgx.Conn
+	queries *Queries
+}
+
 // single connection fine for 1 concurrent processing
-func ConnectDB() (DBTX, error) {
+func ConnectDB() (*DB, error) {
 	cnf := config.Load()
 
 	connectionString := cnf.Database.URL
@@ -28,5 +33,10 @@ func ConnectDB() (DBTX, error) {
 
 	defer db.Close(ctx)
 
-	return db, nil
+	queries := New(db)
+
+	return &DB{
+		conn:    db,
+		queries: queries,
+	}, nil
 }
