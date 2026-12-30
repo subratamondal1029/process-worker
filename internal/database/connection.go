@@ -3,14 +3,16 @@ package database
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/subratamondal1029/process-worker/internal/config"
 )
 
 // single connection fine for 1 concurrent processing
 func ConnectDB() (DBTX, error) {
-	connectionString := os.Getenv("DATABASE_URL")
+	cnf := config.Load()
+
+	connectionString := cnf.DATABASE_URL
 
 	if connectionString == "" {
 		return nil, fmt.Errorf("DATABASE_URL is not Set")
